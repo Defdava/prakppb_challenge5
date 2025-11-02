@@ -5,7 +5,8 @@ import { useReviews, useCreateReview } from '../hooks/useReviews';
 import { useIsFavorited } from '../hooks/useFavorites';
 import { getUserIdentifier } from '../hooks/useFavorites';
 import { formatDate, getDifficultyColor, getStarRating } from '../utils/helpers';
-import { Heart, Clock, Users, ChefHat } from 'lucide-react';
+import { Heart, Clock, Users, ChefHat, Share2 } from 'lucide-react';
+import { useEffect } from 'react';
 
 export default function RecipeDetailPage({ recipeId, onBack }) {
   const { recipe, loading: recipeLoading, error: recipeError } = useRecipe(recipeId);
@@ -14,6 +15,14 @@ export default function RecipeDetailPage({ recipeId, onBack }) {
   const { isFavorited, loading: favLoading, toggleFavorite } = useIsFavorited(recipeId);
 
   const [rating, setRating] = useState(5);
+  const handleShare = async () => {
+    const shareData = { title: recipe?.name || 'Resep', text: recipe?.description || '', url: window.location.href };
+    if (navigator.share) {
+      try { await navigator.share(shareData); return; } catch(e){}
+    }
+    try { await navigator.clipboard.writeText(window.location.href); alert('Link resep disalin ke clipboard'); } catch(e) { alert('Gagal menyalin link'); }
+  };
+
   const [comment, setComment] = useState('');
 
   const handleSubmitReview = async (e) => {

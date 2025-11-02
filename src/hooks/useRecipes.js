@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import recipeService from '../services/recipeService';
+import { getCache, setCache } from '../utils/queryCache';
 
 /**
  * Custom hook for fetching recipes
@@ -13,6 +14,15 @@ export function useRecipes(params = {}) {
   const [pagination, setPagination] = useState(null);
 
   const fetchRecipes = useCallback(async () => {
+    const cacheKey = { path: 'recipes', params };
+    const cached = getCache(cacheKey);
+    if (cached) {
+      setRecipes(cached.data);
+      setPagination(cached.pagination);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       setError(null);
